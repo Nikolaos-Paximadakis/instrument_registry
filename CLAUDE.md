@@ -41,7 +41,9 @@ Three layers, strictly one-directional (`collector/` → `service.py` → `db/`)
 
 - **`collector/athex.py`, `collector/gleif.py`** — the *only* code that makes network
   calls. Each returns frozen dataclasses and knows nothing about SQLite.
-- **`service.py`** — the entire public API, re-exported from `__init__.py`. The only
+- **`service.py`** — the public API, re-exported from `__init__.py` together with one
+  collector function, `fetch_athex_stocks()`, for a caller that wants ATHEX's current
+  list with its `market` (which no table stores) and not the cache. The only
   module that touches both collectors and the DB.
 - **`db/`** — `models.py` holds the schema as one `CREATE TABLE IF NOT EXISTS` script
   run on every `connect()`; `session.py` resolves the DB path.

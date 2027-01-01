@@ -60,6 +60,13 @@ unknown or malformed identifier just finds nothing. `parse_isin()`/
 `parse_lei()` and `is_valid_isin()`/`is_valid_lei()` are exported for
 consumers that want the typed values themselves.
 
+- `fetch_athex_stocks(timeout=30.0) -> list[AthexStock]` — ATHEX's current
+  listed-stocks list straight from the exchange (`isin`, `symbol`, `issuer`,
+  `issuer_full_name`, `market`). One HTTP call; it neither reads nor writes
+  the cache. For a caller that needs exactly what is listed now, or the
+  market segment, which the cache does not store. Nothing guards it against
+  an empty or shortened payload the way `refresh_athex()` is guarded, so a
+  caller that replaces its own data with the result must check that itself.
 - `refresh_athex(db_path=None, allow_drop=False) -> int` — fetch + upsert
   ATHEX's current stock list. Safe to re-run. Stamps
   `instruments.last_seen_in_feed` on every stock in the feed and never
