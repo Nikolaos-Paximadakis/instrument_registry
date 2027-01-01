@@ -1,3 +1,4 @@
+from instrument_registry.collector.athex import AthexStock, fetch_athex_stocks
 from instrument_registry.identifiers import (
     Isin,
     Lei,
@@ -39,6 +40,7 @@ from instrument_registry.service import (
 
 __all__ = [
     "Alias",
+    "AthexStock",
     "BlacklistEntry",
     "BondRefreshResult",
     "Entity",
@@ -52,6 +54,7 @@ __all__ = [
     "blacklist_lei",
     "exclude_title_match",
     "export_snapshot",
+    "fetch_athex_stocks",
     "fuzzy_match_title",
     "fuzzy_match_title_scored",
     "import_snapshot",
