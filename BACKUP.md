@@ -11,7 +11,7 @@ There is exactly one: the local cache DB.
 
 | Asset | Size | In git? | Regenerable? | Authoritative copy | Backed up by |
 |---|---|---|---|---|---|
-| `instrument_registry.db` | ~0.2 MB | No | **Partially** — `instruments`/`entities` yes, `instrument_aliases`/`lei_blacklist`/`title_isin_exclusions`/`learned_tombstones` no | This machine, or a `pothen_eshes` deployed volume if one is writing to a shared cache live | `backup.py` → `snapshots/` |
+| `instrument_registry.db` | ~0.2 MB | No | **Partially** — `instruments`/`entities` yes, `instrument_aliases`/`lei_blacklist`/`title_isin_exclusions`/`learned_tombstones` no | This machine, or `pothen_eshes`'s own copy on its host, which the app writes to live | `backup.py` → `snapshots/` |
 
 Default location: `${XDG_DATA_HOME:-~/.local/share}/instrument_registry/instrument_registry.db`
 (see README.md → Database). Size is as of 2026-08-09 and will drift.
@@ -56,13 +56,10 @@ database mid-write can capture a torn, unopenable snapshot.
 
 ## Warning: a shared deployed cache can be ahead of this one
 
-> **Fly is deprecated (2026-11-28).** `pothen_eshes`'s Fly machine is
-> stopped with auto-start off, so its volume can no longer be written. Its
-> final copy, compared against local by content that day, held nothing local
-> lacked. A copy is kept under
-> `~/data/backup/pothen_eshes_fly_final/2026-11-28T13-27Z/`. The paths
-> below (`/data/registry-data/...`) describe that Fly layout. The Contabo VPS
-> that replaces it (#42) will use its own persistent paths.
+> **The Fly deployment no longer exists.** `pothen_eshes` used to keep its
+> copy on a Fly volume, under `/data/registry-data/`; that app and its volume
+> are deleted. It now runs on another host, outside any container, and uses
+> the default location above, so nothing needs a special path there.
 
 If `pothen_eshes` (or any other consumer) is running against this same
 cache from a deployed environment — e.g. a route calling `add_alias()`/
@@ -77,17 +74,17 @@ backup of what this machine's copy currently holds.
 than getting its bytes down: `--backup` resolves the same
 `XDG_DATA_HOME` default the app itself uses, so running it *inside* that
 environment snapshots the copy that's actually live. Point `--root` at a
-path on the persistent volume, not the container filesystem, or the
-snapshot dies with the machine:
+path that exists there and outlives a redeploy (in a container: on the
+persistent volume, or the snapshot dies with the machine):
 
 ```
-python -m instrument_registry --backup --root /data/registry-data/backup
+python -m instrument_registry --backup --root <persistent-path>/backup
 ```
 
-Or set `INSTRUMENT_REGISTRY_BACKUP_ROOT=/data/registry-data/backup` in that
+Or set `INSTRUMENT_REGISTRY_BACKUP_ROOT=<persistent-path>/backup` in that
 environment once. `--backup` writes there and `--status` checks there, so
 neither needs a flag. Without it, `--status` compares against this
-machine's default path, which can't exist in the container, so it always
+machine's default path, which doesn't exist elsewhere, so it always
 reports "no backup found" (#21).
 
 That failed outright until 2026-08-17 — the manifest's `git_head` field
