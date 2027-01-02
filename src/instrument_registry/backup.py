@@ -167,8 +167,8 @@ uploads anything — copy this folder to cloud storage yourself.
 
 ## Important caveat
 
-If `pothen_eshes` is running against a deployed cache (e.g. a Fly
-volume), that copy can be **live and ahead of** whatever this backed up
+If `pothen_eshes` is running against a deployed cache (on another
+host), that copy can be **live and ahead of** whatever this backed up
 — aliases/exclusions added through that app's UI don't reach this
 machine until `export_snapshot()`'s HTTP export route is pulled down
 separately. This backs up the *local* cache only.
